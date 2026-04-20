@@ -1,16 +1,22 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import './SearchBar.css';
 
 
     // Define the shape of your data
-interface Item {
+interface Player {
   id: number;
-  name: string;
+  fullName: string;
 }
 const HOST = 'https://statsapi.mlb.com';
+  
+
 
 export const SearchBar: React.FC = () => {
+  
   const [query, setQuery] = useState("");
   const [results, setResults] = useState([]);
+  const navigate = useNavigate();
 
 
   // Handle input changes with proper TypeScript event typing
@@ -23,8 +29,10 @@ const handleInputChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
       const response = await fetch(`${HOST}/api/v1/people/search?names=${value}`);
       const data = await response.json();
       
-      // only want name of players, not all the data
-      setResults(data.people.map((person: any) => person.fullName));
+      // only want name of players and id, not all the data
+      // dont want to store all results, just 5 
+
+      setResults(data.people.map((person: Player) => ({id: person.id, fullName: person.fullName})));
     } catch (error) {
       console.error("Error fetching data:", error);
     }
@@ -33,7 +41,10 @@ const handleInputChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
 
 
   return (
-    <div>
+    
+    <div className = "search-container">
+      <h1>Get your player stats, at Statoholic</h1>
+      <h2>Player Search</h2>
       <input
         type="text"
         placeholder="Search..."
@@ -42,8 +53,12 @@ const handleInputChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
         className="search-input"
       />
       <ul>
-       {results.slice(0, 5).map((name: string, index: number) => (
-        <li key={index}><a href={`https://statsapi.mlb.com/api/v1/people/${name}`} >{name}</a></li>
+       {results.slice(0, 5).map((player: Player, index: number) => (
+        <li key={index}>
+          <button onClick={() => navigate(`/player/${player.id}/${player.fullName.replace(/\s/g, "_")}`)}>
+            {player.fullName}
+          </button>
+        </li>
         ))}
       </ul>
     </div>

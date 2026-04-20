@@ -1,14 +1,16 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
-import {SearchBar} from './components/SearchBar';
+import { Routes, Route } from 'react-router-dom';
+import { SearchBar } from './components/SearchBar';
+import PlayerStatPage from './components/PlayerStatPage';
+import './App.css';
 
 function App() {
   return (
-    <>
-      <SearchBar />
-    </>
+    <div className="app-container">
+      <Routes>
+        <Route path="/" element={<SearchBar />} />
+        <Route path="/player/:id/:fullName" element={<PlayerStatPage />} />
+      </Routes>
+    </div>
   )
 }
 
